@@ -52,6 +52,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/health", "/api/listings", "/api/auth/csrf", "/api/auth/me", "/uploads/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/signin").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/signout", "/api/listings", "/api/uploads").authenticated()
+                        .requestMatchers("/api/conversations/**").authenticated()
                         .anyRequest().denyAll())
                 .exceptionHandling(exception -> exception.authenticationEntryPoint(
                         new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))

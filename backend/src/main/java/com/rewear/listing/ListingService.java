@@ -1,5 +1,6 @@
 package com.rewear.listing;
 
+import com.rewear.auth.UserAccount;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -17,6 +18,8 @@ public class ListingService {
     public List<Listing> findListings(
             String query,
             ListingCategory category,
+            ListingSubcategory subcategory,
+            ListingAudience audience,
             ListingType type,
             BigDecimal maxPrice
     ) {
@@ -28,23 +31,59 @@ public class ListingService {
                         || containsIgnoreCase(listing.getSellerName(), normalizedQuery)
                         || listing.getCategory().name().toLowerCase(Locale.ROOT).contains(normalizedQuery))
                 .filter(listing -> category == null || listing.getCategory() == category)
+                .filter(listing -> subcategory == null || listing.getSubcategory() == subcategory)
+                .filter(listing -> audience == null
+                        || listing.getAudience() == audience
+                        || (audience != ListingAudience.UNISEX && listing.getAudience() == ListingAudience.UNISEX))
                 .filter(listing -> type == null || listing.getType() == type)
                 .filter(listing -> maxPrice == null || listing.getPrice().compareTo(maxPrice) <= 0)
                 .toList();
     }
 
+    public List<Listing> findListings(
+            String query,
+            ListingCategory category,
+            ListingSubcategory subcategory,
+            ListingType type,
+            BigDecimal maxPrice
+    ) {
+        return findListings(query, category, subcategory, null, type, maxPrice);
+    }
+
+    public List<Listing> findListings(
+            String query,
+            ListingCategory category,
+            ListingType type,
+            BigDecimal maxPrice
+    ) {
+        return findListings(query, category, null, null, type, maxPrice);
+    }
+
+    public Listing createListing(ListingRequest request, UserAccount seller) {
+        return createListing(request, seller.getName(), seller);
+    }
+
     public Listing createListing(ListingRequest request, String sellerName) {
+        return createListing(request, sellerName, null);
+    }
+
+    private Listing createListing(ListingRequest request, String sellerName, UserAccount seller) {
         Listing listing = new Listing(
                 request.title().trim(),
                 request.description().trim(),
                 sellerName.trim(),
                 request.category(),
+                request.subcategory(),
+                request.audience() == null ? ListingAudience.UNISEX : request.audience(),
+                normalizeOptional(request.brand()),
+                normalizeOptional(request.color()),
                 request.size().trim(),
                 request.condition(),
                 request.price(),
                 request.type(),
                 normalizeOptional(request.imageUrl()),
-                request.location().trim()
+                request.location().trim(),
+                seller
         );
         return repository.save(listing);
     }

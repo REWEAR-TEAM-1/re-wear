@@ -33,10 +33,12 @@ public class ListingController {
     public List<Listing> getListings(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) ListingCategory category,
+            @RequestParam(required = false) ListingSubcategory subcategory,
+            @RequestParam(required = false) ListingAudience audience,
             @RequestParam(required = false) ListingType type,
             @RequestParam(required = false) BigDecimal maxPrice
     ) {
-        return listingService.findListings(q, category, type, maxPrice);
+        return listingService.findListings(q, category, subcategory, audience, type, maxPrice);
     }
 
     @PostMapping("/listings")
@@ -45,7 +47,7 @@ public class ListingController {
             @Valid @RequestBody ListingRequest request,
             @AuthenticationPrincipal RewearUserDetails userDetails
     ) {
-        return listingService.createListing(request, userDetails.getAccount().getName());
+        return listingService.createListing(request, userDetails.getAccount());
     }
 
     public record HealthResponse(String status, String message) {

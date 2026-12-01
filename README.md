@@ -1,6 +1,6 @@
 # RE:WEAR
 
-RE:WEAR is a sustainable fashion marketplace for clothing sellers, buyers, and redesign designers. It helps give unsold and pre-loved clothing a second life through a searchable catalog, seller listings, and a lightweight matching prototype.
+RE:WEAR is a sustainable fashion marketplace for clothing sellers, buyers, and redesign designers. It helps give unsold and pre-loved clothing a second life through a searchable catalog, seller listings, and personalized product matching.
 
 ## Stack
 
@@ -8,7 +8,7 @@ RE:WEAR is a sustainable fashion marketplace for clothing sellers, buyers, and r
 - **Backend:** Java 21, Spring Boot, and Spring Data JPA
 - **Database:** MySQL 8
 
-The presentation describes a 15-week product plan, seller/buyer/designer connections, and an AI-matching prototype. The matching feature in this MVP is a transparent, local scoring prototype; it does not call an external AI service.
+The first version of AI Matching is a transparent, content-based recommendation algorithm in the frontend. It learns from products a visitor opens or saves, then scores category, garment type, audience, brand, color, descriptive words, size, condition, and price. It does not call an external AI service; a separate scoring function makes replacing or combining it with an embeddings service possible later.
 
 ## Run locally
 
@@ -44,7 +44,7 @@ The presentation describes a 15-week product plan, seller/buyer/designer connect
 
    Open the URL printed by Vite (normally `http://localhost:5173`). Vite proxies `/api` requests to the backend. For a separately hosted API, set `VITE_API_BASE_URL` to its origin when building the frontend.
 
-The backend seeds a small demo catalog only when the database is empty. Listings created in the app are saved in MySQL.
+On startup, the backend idempotently adds 55 sample sale listings across men's, women's, and unisex audiences, and ensures their sample seller accounts exist. Existing user listings are preserved. Listings created in the app are saved in MySQL.
 
 To try the app without installing MySQL or Docker, start the API with the in-memory demo database instead:
 
@@ -96,23 +96,26 @@ Do not use the development server (`npm run dev`) as the production frontend. Af
 
 - Browse and search sale pieces and redesign services.
 - Switch the interface between English, Korean, Vietnamese, Simplified Chinese, Uzbek, and Russian. Listing descriptions stay in the language entered by their seller.
-- Filter by category, size, listing type, and maximum price.
+- Filter by category, audience (women's, men's, and unisex), size, listing type, and maximum price.
 - Create listings for a sale item or a designer redesign offer.
+- Add optional brand and color details to listings to improve search and recommendations.
 - Register and sign in with an email and password; passwords are stored as PBKDF2 hashes and sessions use CSRF protection.
 - Require a signed-in account to upload listing photos or publish listings; seller names come from the account profile.
 - Upload listing photos from a phone or computer (JPG, PNG, GIF, or WEBP; up to 5 MB).
+- Browse category-specific pages for hoodies, T-shirts, shirts, sweaters, pants, jeans, skirts, dresses, jackets, coats, shoes, bags, and accessories.
+- Contact a listing's seller through private, product-linked conversations; participants can read history and exchange messages.
 - Save favorite listings in the current browser.
-- Get ranked suggestions from the local matching prototype using category and size preferences.
+- Get AI-style product recommendations personalized from viewed and saved products, plus similar products on product details.
 - REST API validation and focused backend/frontend tests.
 
-Direct messaging and checkout are not part of this first MVP.
+Listings created before seller accounts were linked remain browseable, but cannot start seller conversations. Create a new listing while signed in to enable messaging on it. Checkout is not part of this MVP.
 
 ## API
 
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `GET` | `/api/health` | Check API availability |
-| `GET` | `/api/listings` | List listings; supports `q`, `category`, `type`, and `maxPrice` filters |
+| `GET` | `/api/listings` | List listings; supports `q`, `category`, `subcategory`, `audience`, `type`, and `maxPrice` filters |
 | `POST` | `/api/auth/signup` | Create an account and start a session |
 | `POST` | `/api/auth/signin` | Sign in and start a session |
 | `GET` | `/api/auth/me` | Read the current session |
@@ -120,8 +123,14 @@ Direct messaging and checkout are not part of this first MVP.
 | `GET` | `/api/auth/csrf` | Get a CSRF token for form submissions |
 | `POST` | `/api/listings` | Create a listing (requires a signed-in session and CSRF token) |
 | `POST` | `/api/uploads` | Upload an image (requires a signed-in session and CSRF token) |
+| `GET` | `/api/conversations` | List conversations for the signed-in user |
+| `POST` | `/api/conversations` | Start or reopen a conversation for a listing (`{"listingId": 123}`) |
+| `GET` | `/api/conversations/{id}/messages` | Read messages in a conversation (participants only) |
+| `POST` | `/api/conversations/{id}/messages` | Send a message (`{"content": "..."}`; participants only) |
 
-Listing categories are `TOPS`, `BOTTOMS`, `DRESSES`, `OUTERWEAR`, and `ACCESSORIES`. Conditions are `NEW`, `LIKE_NEW`, `GOOD`, and `REWORKABLE`. Types are `SALE` and `REDESIGN`.
+Category pages use `/category/{slug}` (for example `/category/hoodie`, `/category/t-shirt`, and `/category/shoes`) and filter the existing listings rather than duplicating product data. Listing categories are `TOPS`, `BOTTOMS`, `DRESSES`, `OUTERWEAR`, and `ACCESSORIES`; optional garment subcategories are `HOODIE`, `T_SHIRT`, `SHIRT`, `SWEATER`, `PANTS`, `JEANS`, `SKIRT`, `DRESS`, `JACKET`, `COAT`, `SHOES`, `BAG`, and `ACCESSORY`. Audiences are `WOMENS`, `MENS`, and `UNISEX` (women's/men's filters also include unisex listings). Brand and color are optional listing attributes. Conditions are `NEW`, `LIKE_NEW`, `GOOD`, and `REWORKABLE`. Types are `SALE` and `REDESIGN`.
+
+The backend persists conversation participants and their listing in the `conversations` table and message sender, content, and timestamp in `messages`. Conversation and message APIs require a signed-in session and CSRF protection for POST requests; users outside a conversation receive `404` when attempting to read or send messages.
 
 ## Checks
 

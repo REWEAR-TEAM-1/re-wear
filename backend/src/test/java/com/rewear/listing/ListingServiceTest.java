@@ -54,7 +54,11 @@ class ListingServiceTest {
                 new BigDecimal("19000.00"),
                 ListingType.SALE,
                 " ",
-                " Seoul "
+                " Seoul ",
+                null,
+                ListingAudience.MENS,
+                " Nike ",
+                " Black "
         );
         when(repository.save(any(Listing.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -65,8 +69,26 @@ class ListingServiceTest {
         assertEquals("Signed-in seller", saved.getSellerName());
         assertEquals("M", saved.getSize());
         assertEquals("Seoul", saved.getLocation());
+        assertEquals(ListingAudience.MENS, saved.getAudience());
+        assertEquals("Nike", saved.getBrand());
+        assertEquals("Black", saved.getColor());
         assertNull(saved.getImageUrl());
         verify(repository).save(any(Listing.class));
+    }
+
+    @Test
+    void audienceFilterIncludesUnisexItemsForMensAndWomensCatalogs() {
+        Listing mens = audienceListing("Men's hoodie", ListingAudience.MENS);
+        Listing womens = audienceListing("Women's hoodie", ListingAudience.WOMENS);
+        Listing unisex = audienceListing("Unisex hoodie", ListingAudience.UNISEX);
+        when(repository.findAllByOrderByCreatedAtDesc()).thenReturn(List.of(mens, womens, unisex));
+
+        assertEquals(List.of(mens, unisex), service.findListings(
+                "", null, null, ListingAudience.MENS, null, null
+        ));
+        assertEquals(List.of(womens, unisex), service.findListings(
+                "", null, null, ListingAudience.WOMENS, null, null
+        ));
     }
 
     private Listing listing(String title, ListingCategory category, ListingType type, String price, String seller) {
@@ -81,6 +103,26 @@ class ListingServiceTest {
                 type,
                 null,
                 "Seoul"
+        );
+    }
+
+    private Listing audienceListing(String title, ListingAudience audience) {
+        return new Listing(
+                title,
+                "A second-life piece",
+                "Seller",
+                ListingCategory.TOPS,
+                ListingSubcategory.HOODIE,
+                audience,
+                "Nike",
+                "Black",
+                "M",
+                ListingCondition.GOOD,
+                new BigDecimal("24000.00"),
+                ListingType.SALE,
+                null,
+                "Seoul",
+                null
         );
     }
 }

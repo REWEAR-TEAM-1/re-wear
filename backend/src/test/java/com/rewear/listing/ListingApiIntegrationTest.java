@@ -1,8 +1,10 @@
 package com.rewear.listing;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.rewear.auth.RewearUserDetails;
 import com.rewear.auth.UserAccount;
+import com.rewear.auth.UserAccountRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,11 +46,16 @@ class ListingApiIntegrationTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private UserAccountRepository userAccountRepository;
+
     private RewearUserDetails testUser;
 
     @BeforeEach
     void setUp() {
-        testUser = new RewearUserDetails(new UserAccount("Test seller", "test@example.com", "not-a-password"));
+        UserAccount seller = userAccountRepository.save(
+                new UserAccount("Test seller", "test-" + System.nanoTime() + "@example.com", "not-a-password"));
+        testUser = new RewearUserDetails(seller);
     }
 
     @Test
@@ -73,7 +80,8 @@ class ListingApiIntegrationTest {
                 new BigDecimal("18000"),
                 ListingType.SALE,
                 null,
-                "Seoul"
+                "Seoul",
+                ListingSubcategory.T_SHIRT
         );
         MvcResult createResult = mockMvc.perform(post("/api/listings")
                         .with(user(testUser))
@@ -83,14 +91,56 @@ class ListingApiIntegrationTest {
                 .andExpect(status().isCreated())
                 .andReturn();
         Listing created = objectMapper.readValue(createResult.getResponse().getContentAsByteArray(), Listing.class);
+        JsonNode createdJson = objectMapper.readTree(createResult.getResponse().getContentAsByteArray());
 
         assertEquals("Cotton shirt", created.getTitle());
         assertEquals("Test seller", created.getSellerName());
+        assertEquals(testUser.getAccount().getId(), createdJson.get("sellerUserId").asLong());
+        assertEquals(ListingSubcategory.T_SHIRT, created.getSubcategory());
 
         ResponseEntity<Listing[]> searchResponse =
                 restTemplate.getForEntity("/api/listings?q=handspun", Listing[].class);
         assertEquals(1, searchResponse.getBody().length);
         assertEquals(created.getId(), searchResponse.getBody()[0].getId());
+
+        ResponseEntity<Listing[]> subcategoryResponse =
+                restTemplate.getForEntity("/api/listings?subcategory=T_SHIRT", Listing[].class);
+        assertTrue(Arrays.stream(subcategoryResponse.getBody())
+                .anyMatch(listing -> listing.getId().equals(created.getId())));
+    }
+
+    @Test
+    void sampleCatalogContainsAtLeastFiftyOwnedMensAndWomensProductsAcrossEverySubcategory() {
+        ResponseEntity<JsonNode> catalogResponse = restTemplate.getForEntity("/api/listings", JsonNode.class);
+        JsonNode products = catalogResponse.getBody();
+        assertTrue(products.size() >= 50);
+
+        long mensCount = 0;
+        long womensCount = 0;
+        for (JsonNode product : products) {
+            if (product.path("audience").isTextual()) {
+                if ("MENS".equals(product.path("audience").asText())) mensCount++;
+                if ("WOMENS".equals(product.path("audience").asText())) womensCount++;
+                assertTrue(product.path("sellerUserId").isIntegralNumber());
+                if (!"Test seller".equals(product.path("sellerName").asText())) {
+                    assertTrue(product.path("brand").isTextual(), product.toString());
+                    assertTrue(product.path("color").isTextual(), product.toString());
+                }
+            }
+        }
+        assertTrue(mensCount > 0);
+        assertTrue(womensCount > 0);
+
+        for (ListingSubcategory subcategory : ListingSubcategory.values()) {
+            ResponseEntity<Listing[]> response = restTemplate.getForEntity(
+                    "/api/listings?subcategory=" + subcategory.name(), Listing[].class);
+            assertTrue(response.getBody().length > 0, "Expected seeded products for " + subcategory);
+        }
+
+        ResponseEntity<Listing[]> womensResponse = restTemplate.getForEntity(
+                "/api/listings?audience=WOMENS", Listing[].class);
+        assertTrue(Arrays.stream(womensResponse.getBody()).allMatch(listing ->
+                listing.getAudience() == ListingAudience.WOMENS || listing.getAudience() == ListingAudience.UNISEX));
     }
 
     @Test

@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1930" viewBox="0 0 1200 1930" role="img" aria-labelledby="title description">
+  <title id="title">REWEAR — Sustainable Second-Hand Fashion Platform</title>
+  <desc id="description">University project poster for the REWEAR second-hand clothing and redesign listing marketplace.</desc>
+  <defs>
+    <linearGradient id="hero" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#173d30"/>
+      <stop offset="1" stop-color="#54705b"/>
+    </linearGradient>
+    <style>
+      .sans { font-family: Arial, Helvetica, sans-serif; }
+      .serif { font-family: Georgia, "Times New Roman", serif; }
+      .eyebrow { font: 700 13px Arial, Helvetica, sans-serif; letter-spacing: 2.2px; }
+      .section { font: 700 17px Arial, Helvetica, sans-serif; letter-spacing: 1.2px; fill: #244336; }
+      .body { font: 15px Arial, Helvetica, sans-serif; fill: #394840; }
+      .small { font: 13px Arial, Helvetica, sans-serif; fill: #526057; }
+      .card { fill: #fffefa; stroke: #dce1d7; stroke-width: 1.5; }
+      .bullet { fill: #d4875e; }
+    </style>
+    <clipPath id="browseShotClip"><rect x="76" y="1068" width="500" height="238" rx="12"/></clipPath>
+    <clipPath id="listingShotClip"><rect x="624" y="1068" width="500" height="238" rx="12"/></clipPath>
+  </defs>
+  <rect width="1200" height="1600" fill="#f3f3ec"/>
+
+  <rect x="48" y="42" width="1104" height="214" rx="24" fill="url(#hero)"/>
+  <circle cx="1090" cy="82" r="52" fill="#e9eadb" opacity=".14"/>
+  <circle cx="1127" cy="218" r="76" fill="#d4875e" opacity=".20"/>
+  <text x="88" y="89" class="eyebrow" fill="#d9e3d4">UNIVERSITY PROJECT · SUSTAINABLE FASHION</text>
+  <text x="84" y="164" class="serif" font-size="68" font-weight="700" fill="#fffefa">REWEAR</text>
+  <text x="89" y="205" class="sans" font-size="24" fill="#f0f2e9">Sustainable Second-Hand Fashion Platform</text>
+  <text x="89" y="235" class="sans" font-size="14" fill="#d9e3d4">A marketplace MVP for pre-loved clothing and redesign services</text>
+
+  <rect x="48" y="278" width="1104" height="110" rx="18" class="card"/>
+  <text x="76" y="314" class="section">PROJECT OVERVIEW</text>
+  <text x="76" y="345" class="body">REWEAR helps people browse, save, and publish listings for pre-loved clothing and clothing redesign services.</text>
+  <text x="76" y="369" class="body">It supports reuse by making clothing listings easier to discover and share.</text>
+
+  <rect x="48" y="408" width="536" height="188" rx="18" class="card"/>
+  <text x="76" y="446" class="section">THE PROBLEM</text>
+  <circle cx="82" cy="475" r="4" class="bullet"/><text x="98" y="480" class="body">Unused clothes may go unworn.</text>
+  <circle cx="82" cy="507" r="4" class="bullet"/><text x="98" y="512" class="body">Clothing waste challenges sustainability.</text>
+  <circle cx="82" cy="539" r="4" class="bullet"/><text x="98" y="544" class="body">Hard to find places to sell or give away used clothes.</text>
+  <circle cx="82" cy="571" r="4" class="bullet"/><text x="98" y="576" class="body">More accessible reuse options are needed.</text>
+
+  <rect x="600" y="408" width="552" height="188" rx="18" class="card"/>
+  <text x="628" y="446" class="section">THE SOLUTION</text>
+  <circle cx="634" cy="478" r="4" fill="#5c8065"/><text x="650" y="483" class="body">Browse clothing and redesign-service listings.</text>
+  <circle cx="634" cy="510" r="4" fill="#5c8065"/><text x="650" y="515" class="body">Search, filter, inspect details, and save favorites.</text>
+  <circle cx="634" cy="542" r="4" fill="#5c8065"/><text x="650" y="547" class="body">Create an account to publish a listing.</text>
+  <circle cx="634" cy="574" r="4" fill="#5c8065"/><text x="650" y="579" class="body">Upload an optional clothing photo.</text>
+
+  <rect x="48" y="616" width="1104" height="255" rx="18" class="card"/>
+  <text x="76" y="654" class="section">MAIN FEATURES</text>
+  <circle cx="82" cy="690" r="4" class="bullet"/><text x="98" y="695" class="body">Email/password sign-up and sign-in; protected publishing.</text>
+  <circle cx="82" cy="724" r="4" class="bullet"/><text x="98" y="729" class="body">Six interface languages: English, Korean, Vietnamese,</text>
+  <text x="98" y="750" class="body">Simplified Chinese, Uzbek, and Russian.</text>
+  <circle cx="82" cy="779" r="4" class="bullet"/><text x="98" y="784" class="body">Listing types: pre-loved clothing and redesign service.</text>
+  <circle cx="82" cy="813" r="4" class="bullet"/><text x="98" y="818" class="body">Search, type/category/size filters, and a local matching prototype.</text>
+  <circle cx="630" cy="690" r="4" fill="#5c8065"/><text x="646" y="695" class="body">Details: image, title, description, category, condition,</text>
+  <text x="646" y="716" class="body">size, location, seller, and price.</text>
+  <circle cx="630" cy="750" r="4" fill="#5c8065"/><text x="646" y="755" class="body">Optional JPG, PNG, GIF, or WEBP photo upload (up to 5 MB).</text>
+  <circle cx="630" cy="784" r="4" fill="#5c8065"/><text x="646" y="789" class="body">Favorites stored in the current browser.</text>
+  <text x="646" y="831" class="small">Matching uses category and size; it is not external AI.</text>
+
+  <text x="48" y="915" class="section">HOW IT WORKS</text>
+  <g class="sans" font-size="13" font-weight="700" text-anchor="middle">
+    <rect x="48" y="936" width="176" height="54" rx="13" fill="#e3e9dd"/><text x="136" y="969" fill="#244336">CHOOSE LANGUAGE</text>
+    <text x="240" y="970" font-size="22" fill="#d4875e">→</text>
+    <rect x="258" y="936" width="176" height="54" rx="13" fill="#e3e9dd"/><text x="346" y="969" fill="#244336">BROWSE / FILTER</text>
+    <text x="450" y="970" font-size="22" fill="#d4875e">→</text>
+    <rect x="468" y="936" width="176" height="54" rx="13" fill="#e3e9dd"/><text x="556" y="969" fill="#244336">VIEW / SAVE</text>
+    <text x="660" y="970" font-size="22" fill="#d4875e">→</text>
+    <rect x="678" y="936" width="176" height="54" rx="13" fill="#e3e9dd"/><text x="766" y="969" fill="#244336">SIGN UP / IN</text>
+    <text x="870" y="970" font-size="22" fill="#d4875e">→</text>
+    <rect x="888" y="936" width="264" height="54" rx="13" fill="#dfe9df"/><text x="1020" y="969" fill="#244336">PUBLISH A LISTING</text>
+  </g>
+
+  <rect x="48" y="1015" width="1104" height="320" rx="18" class="card"/>
+  <text x="76" y="1053" class="section">REWEAR WEBSITE · PRODUCT BROWSING &amp; LISTING</text>
+  <image href="rewear-website-browse.png" x="76" y="1068" width="500" height="238" preserveAspectRatio="xMidYMid slice" clip-path="url(#browseShotClip)"/>
+  <image href="rewear-website-listing.png" x="624" y="1068" width="500" height="238" preserveAspectRatio="xMidYMid slice" clip-path="url(#listingShotClip)"/>
+  <rect x="76" y="1068" width="500" height="238" rx="12" fill="none" stroke="#dce1d7" stroke-width="1.5"/>
+  <rect x="624" y="1068" width="500" height="238" rx="12" fill="none" stroke="#dce1d7" stroke-width="1.5"/>
+  <text x="76" y="1322" class="small">Browse real clothing listings, details, sizes, and prices.</text>
+  <text x="624" y="1322" class="small">Add a clothing listing with an optional photo.</text>
+
+  <rect x="48" y="1370" width="1104" height="188" rx="18" class="card"/>
+  <text x="76" y="1408" class="section">TECHNOLOGY &amp; SYSTEM ARCHITECTURE</text>
+  <g class="sans" text-anchor="middle">
+    <rect x="77" y="1430" width="220" height="66" rx="12" fill="#e8eee4"/><text x="187" y="1457" font-size="15" font-weight="700" fill="#244336">React · TypeScript · Vite</text><text x="187" y="1478" font-size="12" fill="#526057">Frontend</text>
+    <text x="326" y="1473" font-size="22" fill="#d4875e">→</text>
+    <rect x="355" y="1430" width="220" height="66" rx="12" fill="#e8eee4"/><text x="465" y="1457" font-size="15" font-weight="700" fill="#244336">REST API</text><text x="465" y="1478" font-size="12" fill="#526057">HTTP endpoints</text>
+    <text x="604" y="1473" font-size="22" fill="#d4875e">→</text>
+    <rect x="633" y="1430" width="220" height="66" rx="12" fill="#e8eee4"/><text x="743" y="1457" font-size="15" font-weight="700" fill="#244336">Spring Boot · Java 21</text><text x="743" y="1478" font-size="12" fill="#526057">Spring Security · Spring Data JPA</text>
+    <text x="882" y="1473" font-size="22" fill="#d4875e">→</text>
+    <rect x="911" y="1430" width="212" height="66" rx="12" fill="#e8eee4"/><text x="1017" y="1457" font-size="15" font-weight="700" fill="#244336">MySQL 8</text><text x="1017" y="1478" font-size="12" fill="#526057">Persistent listing/account data</text>
+  </g>
+  <text x="78" y="1532" class="small">Uploaded image files are stored by the backend on its filesystem.</text>
+
+  <rect x="48" y="1578" width="536" height="200" rx="18" fill="#e6ece2"/>
+  <text x="76" y="1616" class="section">EXPECTED IMPACT</text>
+  <text x="76" y="1652" class="body">• Encourage clothing reuse and second-hand fashion.</text>
+  <text x="76" y="1684" class="body">• Support more sustainable consumption.</text>
+  <text x="76" y="1716" class="body">• Promote circular-fashion practices.</text>
+  <text x="76" y="1748" class="body">• Make pre-loved clothing easier to discover.</text>
+
+  <rect x="600" y="1578" width="552" height="200" rx="18" fill="#f0e9df"/>
+  <text x="628" y="1616" class="section">FUTURE WORK · NOT YET IMPLEMENTED</text>
+  <text x="628" y="1652" class="body">• AI-powered recommendations and image search.</text>
+  <text x="628" y="1684" class="body">• Location-based clothing exchange.</text>
+  <text x="628" y="1716" class="body">• Sustainability and waste-reduction statistics.</text>
+  <text x="628" y="1748" class="body">• In-platform messaging and checkout.</text>
+
+  <rect x="48" y="1799" width="1104" height="108" rx="18" fill="#173d30"/>
+  <text x="78" y="1838" class="eyebrow" fill="#d9e3d4">PROJECT TEAM</text>
+  <text x="78" y="1879" class="serif" font-size="26" font-weight="700" fill="#fffefa">REWEAR</text>
+  <text x="865" y="1846" class="sans" font-size="18" font-weight="700" fill="#fffefa">Team 4Suad</text>
+  <text x="865" y="1877" class="sans" font-size="16" fill="#d9e3d4">Group 12조</text>
+</svg>

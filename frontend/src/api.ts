@@ -1,4 +1,4 @@
-import type { Listing, ListingDraft } from "./types";
+import type { Listing, ListingAudience, ListingDraft, ListingSubcategory } from "./types";
 
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
 
@@ -6,6 +6,36 @@ export interface AuthUser {
   id: number;
   name: string;
   email: string;
+}
+
+export interface ConversationParticipant {
+  id: number;
+  name: string;
+}
+
+export interface ConversationProduct {
+  id: number;
+  title: string;
+  imageUrl: string | null;
+  price: number;
+  category: Listing["category"];
+  subcategory: ListingSubcategory | null;
+}
+
+export interface ConversationMessage {
+  id: number;
+  senderId: number;
+  senderName: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface Conversation {
+  id: number;
+  otherParticipant: ConversationParticipant;
+  product: ConversationProduct;
+  lastMessage: ConversationMessage | null;
+  updatedAt: string;
 }
 
 interface AuthSession {
@@ -106,6 +136,32 @@ export async function signOut(): Promise<void> {
 
 export function getListings(): Promise<Listing[]> {
   return request<Listing[]>("/api/listings");
+}
+
+export function getListingsForAudience(audience: ListingAudience): Promise<Listing[]> {
+  return request<Listing[]>(`/api/listings?audience=${encodeURIComponent(audience)}`);
+}
+
+export function getConversations(): Promise<Conversation[]> {
+  return request<Conversation[]>("/api/conversations");
+}
+
+export function startConversation(listingId: number): Promise<Conversation> {
+  return request<Conversation>("/api/conversations", {
+    method: "POST",
+    body: JSON.stringify({ listingId }),
+  });
+}
+
+export function getMessages(conversationId: number): Promise<ConversationMessage[]> {
+  return request<ConversationMessage[]>(`/api/conversations/${conversationId}/messages`);
+}
+
+export function sendMessage(conversationId: number, content: string): Promise<ConversationMessage> {
+  return request<ConversationMessage>(`/api/conversations/${conversationId}/messages`, {
+    method: "POST",
+    body: JSON.stringify({ content }),
+  });
 }
 
 export function createListing(draft: ListingDraft): Promise<Listing> {

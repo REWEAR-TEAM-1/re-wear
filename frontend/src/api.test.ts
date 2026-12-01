@@ -1,5 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { resolveImageUrl, signIn, uploadImage } from "./api";
+import {
+  getConversations,
+  getListingsForAudience,
+  getMessages,
+  resolveImageUrl,
+  sendMessage,
+  signIn,
+  startConversation,
+  uploadImage,
+} from "./api";
 
 describe("image uploads", () => {
   afterEach(() => {
@@ -60,5 +69,44 @@ describe("image uploads", () => {
     expect(url).toBe("/api/auth/signin");
     expect(options?.credentials).toBe("include");
     expect(new Headers(options?.headers).get("X-XSRF-TOKEN")).toBe("csrf-token");
+  });
+
+  it("uses the authenticated REST API for conversations and messages", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response(JSON.stringify([])))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ token: "csrf-token" })))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: 12 }), { status: 201 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ token: "csrf-token" })))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: 91 }), { status: 201 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify([])));
+
+    await expect(getConversations()).resolves.toEqual([]);
+    await expect(startConversation(34)).resolves.toMatchObject({ id: 12 });
+    await expect(sendMessage(12, "Still available?")).resolves.toMatchObject({ id: 91 });
+    await expect(getMessages(12)).resolves.toEqual([]);
+
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      "/api/conversations",
+      "/api/auth/csrf",
+      "/api/conversations",
+      "/api/auth/csrf",
+      "/api/conversations/12/messages",
+      "/api/conversations/12/messages",
+    ]);
+    const [, startOptions] = fetchMock.mock.calls[2];
+    expect(JSON.parse(String(startOptions?.body))).toEqual({ listingId: 34 });
+    const [, sendOptions] = fetchMock.mock.calls[4];
+    expect(JSON.parse(String(sendOptions?.body))).toEqual({ content: "Still available?" });
+    expect(new Headers(sendOptions?.headers).get("X-XSRF-TOKEN")).toBe("csrf-token");
+    expect(sendOptions?.credentials).toBe("include");
+  });
+
+  it("requests listings filtered by audience through the listing API", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response(JSON.stringify([])));
+
+    await expect(getListingsForAudience("WOMENS")).resolves.toEqual([]);
+
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/listings?audience=WOMENS");
   });
 });
