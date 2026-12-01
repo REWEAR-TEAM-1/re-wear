@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -62,6 +63,12 @@ public class MessagingService {
     }
 
     @Transactional
+    public void markMessagesRead(Long conversationId, UserAccount currentUser) {
+        Conversation conversation = findParticipantConversation(conversationId, currentUser);
+        messageRepository.markUnreadAsRead(conversation.getId(), currentUser.getId(), Instant.now());
+    }
+
+    @Transactional
     public MessagingResponses.Message sendMessage(
             Long conversationId,
             String content,
@@ -107,6 +114,7 @@ public class MessagingService {
                         listing.getSubcategory()
                 ),
                 latest,
+                messageRepository.countUnreadForParticipant(conversation.getId(), currentUser.getId()),
                 conversation.getUpdatedAt()
         );
     }
@@ -117,6 +125,7 @@ public class MessagingService {
                 message.getSender().getId(),
                 message.getSender().getName(),
                 message.getContent(),
+                message.isRead(),
                 message.getCreatedAt()
         );
     }

@@ -47,6 +47,15 @@ public class MessagingController {
         return messagingService.findMessages(conversationId, userDetails.getAccount());
     }
 
+    @PostMapping("/{conversationId}/read")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void markMessagesRead(
+            @PathVariable Long conversationId,
+            @AuthenticationPrincipal RewearUserDetails userDetails
+    ) {
+        messagingService.markMessagesRead(conversationId, userDetails.getAccount());
+    }
+
     @PostMapping("/{conversationId}/messages")
     @ResponseStatus(HttpStatus.CREATED)
     public MessagingResponses.Message sendMessage(

@@ -23,6 +23,7 @@ import {
   getMessages,
   getCurrentUser,
   getListings,
+  markConversationRead,
   resolveImageUrl,
   signIn,
   signOut,
@@ -1554,9 +1555,15 @@ function MessagesPage({
 
     async function refreshMessages() {
       try {
+        await markConversationRead(activeConversationId);
         const result = await getMessages(activeConversationId);
         if (active) {
           setMessages(result);
+          setConversations((current) => current.map((conversation) =>
+            conversation.id === activeConversationId
+              ? { ...conversation, unreadCount: 0 }
+              : conversation,
+          ));
           setError("");
           messagesEndRef.current?.scrollIntoView({ block: "end" });
         }
@@ -1631,6 +1638,14 @@ function MessagesPage({
               <span className="conversation-summary">
                 <span className="conversation-title-row">
                   <strong>{conversation.otherParticipant.name}</strong>
+                  {conversation.unreadCount > 0 && (
+                    <span
+                      aria-label={`${conversation.unreadCount} ${t.unreadMessages}`}
+                      className="conversation-unread"
+                    >
+                      {conversation.unreadCount}
+                    </span>
+                  )}
                   <time dateTime={conversation.lastMessage?.createdAt ?? conversation.updatedAt}>
                     {dateFormatter.format(new Date(conversation.lastMessage?.createdAt ?? conversation.updatedAt))}
                   </time>

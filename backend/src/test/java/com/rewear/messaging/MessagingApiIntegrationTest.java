@@ -73,6 +73,8 @@ class MessagingApiIntegrationTest {
     void buyerAndSellerCanExchangePrivateProductMessagesButStrangersCannotReadThem() throws Exception {
         mockMvc.perform(get("/api/conversations"))
                 .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/conversations/1/messages").with(csrf()))
+                .andExpect(status().isUnauthorized());
 
         String createResponse = mockMvc.perform(post("/api/conversations")
                         .with(user(new RewearUserDetails(buyer)))
@@ -93,17 +95,65 @@ class MessagingApiIntegrationTest {
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsBytes(new MessagingRequests.SendMessage("Is this still available?"))))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.senderId").value(buyer.getId()));
+                .andExpect(jsonPath("$.senderId").value(buyer.getId()))
+                .andExpect(jsonPath("$.read").value(false));
+
+        mockMvc.perform(get("/api/conversations")
+                        .with(user(new RewearUserDetails(seller))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].lastMessage.content").value("Is this still available?"))
+                .andExpect(jsonPath("$[0].unreadCount").value(1));
+
+        mockMvc.perform(get("/api/conversations/{id}/messages", conversationId)
+                        .with(user(new RewearUserDetails(stranger))))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(post("/api/conversations/{id}/read", conversationId)
+                        .with(user(new RewearUserDetails(stranger)))
+                        .with(csrf()))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(post("/api/conversations/{id}/read", conversationId)
+                        .with(user(new RewearUserDetails(seller)))
+                        .with(csrf()))
+                .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/api/conversations/{id}/messages", conversationId)
                         .with(user(new RewearUserDetails(seller))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].content").value("Is this still available?"))
-                .andExpect(jsonPath("$[0].senderName").value("Buyer"));
+                .andExpect(jsonPath("$[0].senderName").value("Buyer"))
+                .andExpect(jsonPath("$[0].read").value(true));
+
+        mockMvc.perform(get("/api/conversations")
+                        .with(user(new RewearUserDetails(seller))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].unreadCount").value(0));
+
+        mockMvc.perform(post("/api/conversations/{id}/messages", conversationId)
+                        .with(user(new RewearUserDetails(seller)))
+                        .with(csrf())
+                        .contentType("application/json")
+                        .content(objectMapper.writeValueAsBytes(new MessagingRequests.SendMessage("Yes, it is available."))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.senderId").value(seller.getId()))
+                .andExpect(jsonPath("$.read").value(false));
+
+        mockMvc.perform(get("/api/conversations")
+                        .with(user(new RewearUserDetails(buyer))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].unreadCount").value(1));
+
+        mockMvc.perform(post("/api/conversations/{id}/read", conversationId)
+                        .with(user(new RewearUserDetails(buyer)))
+                        .with(csrf()))
+                .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/api/conversations/{id}/messages", conversationId)
-                        .with(user(new RewearUserDetails(stranger))))
-                .andExpect(status().isNotFound());
+                        .with(user(new RewearUserDetails(buyer))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].read").value(true))
+                .andExpect(jsonPath("$[1].read").value(true));
 
         mockMvc.perform(get("/api/conversations")
                         .with(user(new RewearUserDetails(stranger))))
@@ -113,7 +163,7 @@ class MessagingApiIntegrationTest {
         mockMvc.perform(get("/api/conversations")
                         .with(user(new RewearUserDetails(seller))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].lastMessage.content").value("Is this still available?"));
+                .andExpect(jsonPath("$[0].lastMessage.content").value("Yes, it is available."));
     }
 
     @Test

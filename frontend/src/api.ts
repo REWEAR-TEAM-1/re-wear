@@ -27,6 +27,7 @@ export interface ConversationMessage {
   senderId: number;
   senderName: string;
   content: string;
+  read: boolean;
   createdAt: string;
 }
 
@@ -35,6 +36,7 @@ export interface Conversation {
   otherParticipant: ConversationParticipant;
   product: ConversationProduct;
   lastMessage: ConversationMessage | null;
+  unreadCount: number;
   updatedAt: string;
 }
 
@@ -155,6 +157,10 @@ export function startConversation(listingId: number): Promise<Conversation> {
 
 export function getMessages(conversationId: number): Promise<ConversationMessage[]> {
   return request<ConversationMessage[]>(`/api/conversations/${conversationId}/messages`);
+}
+
+export function markConversationRead(conversationId: number): Promise<void> {
+  return request<void>(`/api/conversations/${conversationId}/read`, { method: "POST" });
 }
 
 export function sendMessage(conversationId: number, content: string): Promise<ConversationMessage> {

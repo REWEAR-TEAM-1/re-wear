@@ -127,10 +127,11 @@ Listings created before seller accounts were linked remain browseable, but canno
 | `POST` | `/api/conversations` | Start or reopen a conversation for a listing (`{"listingId": 123}`) |
 | `GET` | `/api/conversations/{id}/messages` | Read messages in a conversation (participants only) |
 | `POST` | `/api/conversations/{id}/messages` | Send a message (`{"content": "..."}`; participants only) |
+| `POST` | `/api/conversations/{id}/read` | Mark incoming messages as read (participants only) |
 
 Category pages use `/category/{slug}` (for example `/category/hoodie`, `/category/t-shirt`, and `/category/shoes`) and filter the existing listings rather than duplicating product data. Listing categories are `TOPS`, `BOTTOMS`, `DRESSES`, `OUTERWEAR`, and `ACCESSORIES`; optional garment subcategories are `HOODIE`, `T_SHIRT`, `SHIRT`, `SWEATER`, `PANTS`, `JEANS`, `SKIRT`, `DRESS`, `JACKET`, `COAT`, `SHOES`, `BAG`, and `ACCESSORY`. Audiences are `WOMENS`, `MENS`, and `UNISEX` (women's/men's filters also include unisex listings). Brand and color are optional listing attributes. Conditions are `NEW`, `LIKE_NEW`, `GOOD`, and `REWORKABLE`. Types are `SALE` and `REDESIGN`.
 
-The backend persists conversation participants and their listing in the `conversations` table and message sender, content, and timestamp in `messages`. Conversation and message APIs require a signed-in session and CSRF protection for POST requests; users outside a conversation receive `404` when attempting to read or send messages.
+The backend persists conversation participants and their listing in the `conversations` table and message sender, content, timestamp, and read time in `messages`. The conversation list includes an unread count; opening a conversation marks incoming messages as read. Conversation and message APIs require a signed-in session and CSRF protection for POST requests; users outside a conversation receive `404` when attempting to read or send messages.
 
 ## Checks
 

@@ -3,6 +3,7 @@ import {
   getConversations,
   getListingsForAudience,
   getMessages,
+  markConversationRead,
   resolveImageUrl,
   sendMessage,
   signIn,
@@ -78,11 +79,14 @@ describe("image uploads", () => {
       .mockResolvedValueOnce(new Response(JSON.stringify({ id: 12 }), { status: 201 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ token: "csrf-token" })))
       .mockResolvedValueOnce(new Response(JSON.stringify({ id: 91 }), { status: 201 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ token: "csrf-token" })))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
       .mockResolvedValueOnce(new Response(JSON.stringify([])));
 
     await expect(getConversations()).resolves.toEqual([]);
     await expect(startConversation(34)).resolves.toMatchObject({ id: 12 });
     await expect(sendMessage(12, "Still available?")).resolves.toMatchObject({ id: 91 });
+    await expect(markConversationRead(12)).resolves.toBeUndefined();
     await expect(getMessages(12)).resolves.toEqual([]);
 
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
@@ -91,6 +95,8 @@ describe("image uploads", () => {
       "/api/conversations",
       "/api/auth/csrf",
       "/api/conversations/12/messages",
+      "/api/auth/csrf",
+      "/api/conversations/12/read",
       "/api/conversations/12/messages",
     ]);
     const [, startOptions] = fetchMock.mock.calls[2];
@@ -99,6 +105,9 @@ describe("image uploads", () => {
     expect(JSON.parse(String(sendOptions?.body))).toEqual({ content: "Still available?" });
     expect(new Headers(sendOptions?.headers).get("X-XSRF-TOKEN")).toBe("csrf-token");
     expect(sendOptions?.credentials).toBe("include");
+    const [, readOptions] = fetchMock.mock.calls[6];
+    expect(readOptions?.method).toBe("POST");
+    expect(new Headers(readOptions?.headers).get("X-XSRF-TOKEN")).toBe("csrf-token");
   });
 
   it("requests listings filtered by audience through the listing API", async () => {

@@ -35,6 +35,8 @@ public class Message {
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
+    private Instant readAt;
+
     protected Message() {
     }
 
@@ -65,5 +67,9 @@ public class Message {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public boolean isRead() {
+        return readAt != null;
     }
 }

@@ -198,6 +198,7 @@ const english = {
   sellerOwnListing: "This is your listing.",
   viewProduct: "View product details",
   conversationNoMessages: "No messages yet. Send the first one.",
+  unreadMessages: "unread",
   messagesNav: "Messages",
   messagesTitle: "Your conversations",
   messagesDescription: "Private conversations about the RE:WEAR items you are interested in.",
@@ -235,6 +236,7 @@ type Translation = Record<TranslationKey, string>;
 export const translations: Record<Language, Translation> = {
   en: english,
   ko: {
+    unreadMessages: "읽지 않음",
     showMoreProducts: "상품 더 보기",
     pageTitle: "RE:WEAR — 좋은 옷, 다시 입어요",
     pageDescription: "RE:WEAR에서 중고 의류와 리디자인 상품을 둘러보고 좋은 옷에 두 번째 삶을 선물하세요.",
@@ -252,6 +254,7 @@ export const translations: Record<Language, Translation> = {
     subcategoryHoodie: "후드티", subcategoryTShirt: "티셔츠", subcategoryShirt: "셔츠", subcategorySweater: "스웨터", subcategoryPants: "바지", subcategoryJeans: "청바지", subcategorySkirt: "치마", subcategoryDress: "원피스", subcategoryJacket: "재킷", subcategoryCoat: "코트", subcategoryShoes: "신발", subcategoryBag: "가방", subcategoryAccessory: "기타 액세서리",
   },
   vi: {
+    unreadMessages: "chưa đọc",
     showMoreProducts: "Xem thêm sản phẩm",
     popularCategories: "Danh mục phổ biến", shopByAudience: "Mua sắm theo đối tượng", mensFashion: "Thời trang nam", womensFashion: "Thời trang nữ", unisexFashion: "Đồ unisex", browseProducts: "Khám phá sản phẩm", noProductsFound: "Không tìm thấy sản phẩm.", clearFilters: "Xóa bộ lọc",
     filterBrand: "Lọc theo thương hiệu", brandFilterPlaceholder: "Thương hiệu", filterPrice: "Lọc theo giá", allPrices: "Mọi mức giá", under20k: "Dưới ₩20.000", price20to50k: "₩20.000–₩50.000", over50k: "Trên ₩50.000", filterCondition: "Lọc theo tình trạng", allConditions: "Mọi tình trạng",
@@ -272,6 +275,7 @@ export const translations: Record<Language, Translation> = {
     subcategoryHoodie: "Áo hoodie", subcategoryTShirt: "Áo thun", subcategoryShirt: "Áo sơ mi", subcategorySweater: "Áo len", subcategoryPants: "Quần", subcategoryJeans: "Quần jeans", subcategorySkirt: "Chân váy", subcategoryDress: "Váy liền", subcategoryJacket: "Áo khoác", subcategoryCoat: "Áo măng tô", subcategoryShoes: "Giày", subcategoryBag: "Túi", subcategoryAccessory: "Phụ kiện khác",
   },
   zh: {
+    unreadMessages: "条未读",
     showMoreProducts: "加载更多商品",
     authRequiredMessage: "登录后即可联系卖家。",
     popularCategories: "热门类别", shopByAudience: "按人群选购", mensFashion: "男士时尚", womensFashion: "女士时尚", unisexFashion: "中性单品", browseProducts: "浏览商品", noProductsFound: "没有找到商品。", clearFilters: "清除筛选",
@@ -293,6 +297,7 @@ export const translations: Record<Language, Translation> = {
     subcategoryHoodie: "连帽衫", subcategoryTShirt: "T恤", subcategoryShirt: "衬衫", subcategorySweater: "毛衣", subcategoryPants: "裤子", subcategoryJeans: "牛仔裤", subcategorySkirt: "裙子", subcategoryDress: "连衣裙", subcategoryJacket: "夹克", subcategoryCoat: "大衣", subcategoryShoes: "鞋子", subcategoryBag: "包", subcategoryAccessory: "其他配饰",
   },
   uz: {
+    unreadMessages: "o‘qilmagan",
     showMoreProducts: "Yana mahsulotlarni ko‘rish",
     authRequiredMessage: "Sotuvchiga xabar yozish uchun tizimga kiring.",
     popularCategories: "Ommabop turkumlar", shopByAudience: "Auditoriya bo‘yicha tanlang", mensFashion: "Erkaklar kiyimi", womensFashion: "Ayollar kiyimi", unisexFashion: "Uniseks kiyimlar", browseProducts: "Mahsulotlarni ko‘rish", noProductsFound: "Mahsulot topilmadi.", clearFilters: "Filtrlarni tozalash",
@@ -314,6 +319,7 @@ export const translations: Record<Language, Translation> = {
     subcategoryHoodie: "Hudi", subcategoryTShirt: "Futbolka", subcategoryShirt: "Ko‘ylak", subcategorySweater: "Sviter", subcategoryPants: "Shim", subcategoryJeans: "Jinsi shim", subcategorySkirt: "Yubka", subcategoryDress: "Ko‘ylak", subcategoryJacket: "Kurtka", subcategoryCoat: "Palto", subcategoryShoes: "Oyoq kiyim", subcategoryBag: "Sumka", subcategoryAccessory: "Boshqa aksessuarlar",
   },
   ru: {
+    unreadMessages: "непрочитано",
     showMoreProducts: "Показать ещё товары",
     authRequiredMessage: "Войдите, чтобы написать продавцу.",
     popularCategories: "Популярные категории", shopByAudience: "Выберите раздел", mensFashion: "Мужская одежда", womensFashion: "Женская одежда", unisexFashion: "Унисекс", browseProducts: "Смотреть товары", noProductsFound: "Товары не найдены.", clearFilters: "Сбросить фильтры",
