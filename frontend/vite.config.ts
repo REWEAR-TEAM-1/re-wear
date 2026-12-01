@@ -5,7 +5,12 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      "/api": "http://localhost:8080",
+      "/api": {
+        target: "http://localhost:8080",
+        bypass: (request) => {
+          delete request.headers.origin;
+        },
+      },
       "/uploads": "http://localhost:8080",
     },
   },
