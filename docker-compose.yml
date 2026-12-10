@@ -1,20 +1,19 @@
 services:
   db:
-    image: mysql:8.4
+    image: postgres:16
     environment:
-      MYSQL_DATABASE: rewear
-      MYSQL_USER: rewear
-      MYSQL_PASSWORD: rewear
-      MYSQL_ROOT_PASSWORD: local-root-password
+      POSTGRES_DB: rewear
+      POSTGRES_USER: rewear
+      POSTGRES_PASSWORD: rewear
     ports:
-      - "3306:3306"
+      - "5432:5432"
     volumes:
-      - rewear-mysql:/var/lib/mysql
+      - rewear-postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "rewear", "-prewear"]
+      test: ["CMD-SHELL", "pg_isready -U rewear -d rewear"]
       interval: 5s
       timeout: 3s
       retries: 20
 
 volumes:
-  rewear-mysql:
+  rewear-postgres:

@@ -97,6 +97,7 @@ class ListingApiIntegrationTest {
         assertEquals("Test seller", created.getSellerName());
         assertEquals(testUser.getAccount().getId(), createdJson.get("sellerUserId").asLong());
         assertEquals(ListingSubcategory.T_SHIRT, created.getSubcategory());
+        assertEquals(ListingCondition.GOOD, created.getCondition());
 
         ResponseEntity<Listing[]> searchResponse =
                 restTemplate.getForEntity("/api/listings?q=handspun", Listing[].class);

@@ -6,7 +6,7 @@ RE:WEAR is a sustainable fashion marketplace for clothing sellers, buyers, and r
 
 - **Frontend:** React, TypeScript, and Vite
 - **Backend:** Java 21, Spring Boot, and Spring Data JPA
-- **Database:** MySQL 8
+- **Database:** PostgreSQL 16
 
 The first version of AI Matching is a transparent, content-based recommendation algorithm in the frontend. It learns from products a visitor opens or saves, then scores category, garment type, audience, brand, color, descriptive words, size, condition, and price. It does not call an external AI service; a separate scoring function makes replacing or combining it with an embeddings service possible later.
 
@@ -16,15 +16,15 @@ The first version of AI Matching is a transparent, content-based recommendation 
 
 - Node.js 22.12+
 - Java 21+
-- Docker with Docker Compose, or a local MySQL 8 instance
+- Docker with Docker Compose, or a local PostgreSQL 16 instance
 
-1. Start MySQL:
+1. Start PostgreSQL:
 
    ```sh
    docker compose up -d db
    ```
 
-   Compose creates the `rewear` database and a local `rewear` user. To use a different MySQL instance, set `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` before starting the backend. Set `CORS_ALLOWED_ORIGINS` to a comma-separated list when serving the frontend from a different origin. Uploaded images are stored in `backend/uploads/` by default; set `UPLOADS_DIRECTORY` to choose another persistent directory.
+   Compose creates the `rewear` database and a local `rewear` user on port `5432`. To use another PostgreSQL instance, set `DB_URL` to its JDBC URL and set `DB_USERNAME` and `DB_PASSWORD` before starting the backend. For example, `jdbc:postgresql://HOST:5432/rewear?sslmode=require` is suitable for a database requiring SSL. Set `CORS_ALLOWED_ORIGINS` to a comma-separated list when serving the frontend from a different origin. Uploaded images are stored in `backend/uploads/` by default; set `UPLOADS_DIRECTORY` to choose another persistent directory.
 
 2. Start the API (from the repository root):
 
@@ -44,29 +44,29 @@ The first version of AI Matching is a transparent, content-based recommendation 
 
    Open the URL printed by Vite (normally `http://localhost:5173`). Vite proxies `/api` requests to the backend. For a separately hosted API, set `VITE_API_BASE_URL` to its origin when building the frontend.
 
-On startup, the backend idempotently adds 55 sample sale listings across men's, women's, and unisex audiences, and ensures their sample seller accounts exist. Existing user listings are preserved. Listings created in the app are saved in MySQL.
+On startup, the backend idempotently adds 55 sample sale listings across men's, women's, and unisex audiences, and ensures their sample seller accounts exist. Existing user listings are preserved. Listings created in the app are saved in PostgreSQL.
 
-To try the app without installing MySQL or Docker, start the API with the in-memory demo database instead:
+To try the app without installing PostgreSQL or Docker, start the API with the in-memory demo database instead:
 
 ```sh
 SPRING_PROFILES_ACTIVE=demo ./mvnw -f backend/pom.xml spring-boot:run
 ```
 
-The demo profile resets its data when the API stops; use the default MySQL configuration for persistent listings.
+The demo profile resets its data when the API stops; use the default PostgreSQL configuration for persistent listings.
 
 ## Production deployment
 
-The app can be deployed with a Vercel frontend, a Render backend, and Railway MySQL. Keep provider credentials in their dashboards; never commit them to this repository.
+The app can be deployed with a Vercel frontend, a Render backend, and Render PostgreSQL. Keep provider credentials in their dashboards; never commit them to this repository.
 
-### Railway MySQL
+### Render PostgreSQL
 
-Create a MySQL service and use its public connection host, port, database name, username, and password in Render. Set `DB_URL` to a JDBC URL in this form:
+Create a PostgreSQL database in Render. Use its internal hostname for a Render web service in the same region, or its external hostname when connecting from outside Render. Set `DB_URL` to a PostgreSQL JDBC URL in this form:
 
 ```text
-jdbc:mysql://HOST:PORT/DATABASE?useSSL=true&allowPublicKeyRetrieval=true&serverTimezone=UTC
+jdbc:postgresql://HOST:PORT/DATABASE?sslmode=require
 ```
 
-Set the corresponding `DB_USERNAME` and `DB_PASSWORD` values in Render. The backend already reads those environment variables, as well as Render's `PORT`.
+Use the database's host, port, database name, username, and password from the Render dashboard. If Render's connection string is provided in `postgres://` or `postgresql://` form, convert it to JDBC form by changing the scheme to `jdbc:postgresql://` and retaining the host, port, and database path. Set `DB_USERNAME` and `DB_PASSWORD` to the database credentials. Internal Render connections may omit `sslmode=require` if SSL is not enabled for that connection. The backend reads these variables and Render's `PORT`.
 
 ### Render backend
 
@@ -76,9 +76,9 @@ Set these Render environment variables:
 
 | Variable | Value |
 | --- | --- |
-| `DB_URL` | Railway JDBC URL described above |
-| `DB_USERNAME` | Railway MySQL username |
-| `DB_PASSWORD` | Railway MySQL password |
+| `DB_URL` | Render PostgreSQL JDBC URL described above |
+| `DB_USERNAME` | Render PostgreSQL username |
+| `DB_PASSWORD` | Render PostgreSQL password |
 | `CORS_ALLOWED_ORIGINS` | The production Vercel origin, for example `https://your-app.vercel.app` |
 | `UPLOADS_DIRECTORY` | `/app/uploads` when a persistent disk is mounted there |
 
