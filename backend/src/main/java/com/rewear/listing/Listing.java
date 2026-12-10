@@ -55,7 +55,7 @@ public class Listing {
     private String size;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 24)
+    @Column(name = "item_condition", nullable = false, length = 24)
     private ListingCondition condition;
 
     @Column(nullable = false, precision = 10, scale = 2)
