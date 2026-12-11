@@ -1,0 +1,12 @@
+{
+    "rewrites": [
+        {
+            "source": "/api/:path*",
+            "destination": "http://re-wear-backend.onrender.com/api/:path*"
+        },
+        {
+            "source":"/upload/:path*",
+            "destination":" http://re-wear-backend.onrender.com/uploads/:path*"
+        }
+    ]
+}
