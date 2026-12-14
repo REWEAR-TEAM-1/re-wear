@@ -6,7 +6,7 @@ RE:WEAR is a sustainable fashion marketplace for clothing sellers, buyers, and r
 
 - **Frontend:** React, TypeScript, and Vite
 - **Backend:** Java 21, Spring Boot, and Spring Data JPA
-- **Database:** PostgreSQL 16
+- **Database:** PostgreSQL 16 for deployment; MySQL 8.4 is available for local development
 
 The first version of AI Matching is a transparent, content-based recommendation algorithm in the frontend. It learns from products a visitor opens or saves, then scores category, garment type, audience, brand, color, descriptive words, size, condition, and price. It does not call an external AI service; a separate scoring function makes replacing or combining it with an embeddings service possible later.
 
@@ -18,21 +18,25 @@ The first version of AI Matching is a transparent, content-based recommendation 
 - Java 21+
 - Docker with Docker Compose, or a local PostgreSQL 16 instance
 
-1. Start PostgreSQL:
+1. Copy `.env.example` to `.env` and fill in local database values. Start PostgreSQL:
 
    ```sh
+   cp .env.example .env
    docker compose up -d db
    ```
 
-   Compose creates the `rewear` database and a local `rewear` user on port `5432`. To use another PostgreSQL instance, set `DB_URL` to its JDBC URL and set `DB_USERNAME` and `DB_PASSWORD` before starting the backend. For example, `jdbc:postgresql://HOST:5432/rewear?sslmode=require` is suitable for a database requiring SSL. Set `CORS_ALLOWED_ORIGINS` to a comma-separated list when serving the frontend from a different origin. Uploaded images are stored in `backend/uploads/` by default; set `UPLOADS_DIRECTORY` to choose another persistent directory.
+   Set `POSTGRES_DB`, `DB_USERNAME`, and `DB_PASSWORD` for Compose, and set `DB_URL` to the JDBC URL for that local database. The same `DB_*` values are read by Spring Boot. `.env` is ignored by Git and must not be committed.
 
 2. Start the API (from the repository root):
 
    ```sh
+   set -a
+   . ./.env
+   set +a
    ./mvnw -f backend/pom.xml spring-boot:run
    ```
 
-   The API is available at `http://localhost:8080/api`. The first run downloads Maven and dependencies. For a local Maven installation, `mvn -f backend/pom.xml spring-boot:run` also works.
+   The API listens on `PORT` when set, or port `8080` locally. For local MySQL instead, set `MYSQL_DATABASE` and `MYSQL_ROOT_PASSWORD` in `.env`, set `DB_URL` to the local MySQL JDBC URL, then run `docker compose -f docker-compose.mysql.yml up -d db` and start the API with `SPRING_PROFILES_ACTIVE=mysql`. The first run downloads Maven and dependencies.
 
 3. In a second terminal, start the frontend:
 
@@ -42,7 +46,7 @@ The first version of AI Matching is a transparent, content-based recommendation 
    npm run dev
    ```
 
-   Open the URL printed by Vite (normally `http://localhost:5173`). Vite proxies `/api` requests to the backend. For a separately hosted API, set `VITE_API_BASE_URL` to its origin when building the frontend.
+   Open the URL printed by Vite (normally `http://localhost:5173`). Vite proxies `/api` and `/uploads` requests to the local backend.
 
 On startup, the backend idempotently adds 55 sample sale listings across men's, women's, and unisex audiences, and ensures their sample seller accounts exist. Existing user listings are preserved. Listings created in the app are saved in PostgreSQL.
 
@@ -56,41 +60,31 @@ The demo profile resets its data when the API stops; use the default PostgreSQL 
 
 ## Production deployment
 
-The app can be deployed with a Vercel frontend, a Render backend, and Render PostgreSQL. Keep provider credentials in their dashboards; never commit them to this repository.
+The backend is a Java 21 Spring Boot Docker service and the frontend is a React/Vite static site. Configure provider values in the hosting dashboards; do not commit credentials or production URLs.
 
-### Render PostgreSQL
+### Backend service
 
-Create a PostgreSQL database in Render. Use its internal hostname for a Render web service in the same region, or its external hostname when connecting from outside Render. Set `DB_URL` to a PostgreSQL JDBC URL in this form:
+Build the repository-root `Dockerfile` with the repository root as its build context. Spring Boot listens on the platform-provided `PORT` and defaults to `8080` for local runs. Configure the health check to use `/api/health`.
 
-```text
-jdbc:postgresql://HOST:PORT/DATABASE?sslmode=require
-```
-
-Use the database's host, port, database name, username, and password from the Render dashboard. If Render's connection string is provided in `postgres://` or `postgresql://` form, convert it to JDBC form by changing the scheme to `jdbc:postgresql://` and retaining the host, port, and database path. Set `DB_USERNAME` and `DB_PASSWORD` to the database credentials. Internal Render connections may omit `sslmode=require` if SSL is not enabled for that connection. The backend reads these variables and Render's `PORT`.
-
-### Render backend
-
-Create a web service from this repository and select **Docker** as the runtime. Use the repository root as the build context and the root `Dockerfile`; set the health-check path to `/api/health`.
-
-Set these Render environment variables:
+Set these backend environment variables:
 
 | Variable | Value |
 | --- | --- |
-| `DB_URL` | Render PostgreSQL JDBC URL described above |
-| `DB_USERNAME` | Render PostgreSQL username |
-| `DB_PASSWORD` | Render PostgreSQL password |
-| `CORS_ALLOWED_ORIGINS` | The production Vercel origin, for example `https://your-app.vercel.app` |
-| `UPLOADS_DIRECTORY` | `/app/uploads` when a persistent disk is mounted there |
+| `DB_URL` | JDBC URL for the production PostgreSQL database |
+| `DB_USERNAME` | Database username |
+| `DB_PASSWORD` | Database password |
+| `CORS_ALLOWED_ORIGINS` | Comma-separated production frontend origins |
+| `UPLOADS_DIRECTORY` | Persistent directory for uploaded images, if available |
 
-Uploaded images are stored on the backend filesystem. Render's filesystem is ephemeral by default, so attach a persistent disk mounted at `/app/uploads` before accepting real photo uploads. Render persistent disks require a paid web-service plan; without a disk or external object storage, uploaded photos can disappear after a restart or deploy.
+Database settings are required at runtime; there are no committed production database credentials or URL defaults. Uploaded images are stored on the backend filesystem, so use persistent storage or external object storage if uploads must survive service restarts.
 
 ### Vercel frontend
 
-Import the same GitHub repository, set the project root directory to `frontend`, and use the Vite defaults (`npm run build`, output directory `dist`).
+Set the project root directory to `frontend` and use the Vite build defaults (`npm run build`, output directory `dist`). Set `BACKEND_URL` in the Vercel project environment to the deployed backend's HTTPS origin (hostname only, no path or credentials). `frontend/vercel.mjs` uses it to proxy `/api/*` and `/uploads/*` through the Vercel origin. This keeps session and CSRF cookies same-origin and forwards the backend's existing `/uploads/...` image paths.
 
-For session-based sign-in to work reliably across browsers, route API and image requests through the Vercel origin instead of calling the Render hostname directly. After Render provides the backend URL, add `frontend/vercel.json` with rewrites for `/api/:path*` to `https://YOUR-RENDER-SERVICE.onrender.com/api/:path*` and `/uploads/:path*` to `https://YOUR-RENDER-SERVICE.onrender.com/uploads/:path*`; replace the example hostname with the actual Render service URL. Leave `VITE_API_BASE_URL` unset in Vercel so the frontend uses these same-origin paths. Redeploy Vercel after adding the rewrites.
+Leave `VITE_API_BASE_URL` unset on Vercel when using this proxy. The frontend already supports `VITE_API_BASE_URL` at build time for other static hosts that call the backend directly; in that setup, set it to the backend origin and configure `CORS_ALLOWED_ORIGINS` to include the exact frontend origin. Redeploy the frontend after changing environment variables.
 
-Do not use the development server (`npm run dev`) as the production frontend. After deployment, verify sign-up/sign-in, listing creation, and photo upload using the Vercel URL.
+Do not use the development server (`npm run dev`) as the production frontend. After deployment, verify sign-up/sign-in, listing creation, messaging, and photo upload using the public frontend URL.
 
 ## Features
 
